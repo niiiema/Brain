@@ -1,0 +1,32 @@
+export const scanners = [
+  {
+    id: 1,
+    name: "Siemens SOMATOM GO.Top",
+    location: "Radiologie",
+    slices: 128,
+    manufacturer: "Siemens Healthineers",
+    software: "VA50",
+    status: "Operational",
+    color: "green",
+  },
+  {
+    id: 2,
+    name: "Siemens SOMATOM GO.Up",
+    location: "Urgences",
+    slices: 32,
+    manufacturer: "Siemens Healthineers",
+    software: "VA50",
+    status: "Maintenance",
+    color: "yellow",
+  },
+  {
+    id: 3,
+    name: "Siemens SOMATOM Force",
+    location: "Imagerie",
+    slices: 192,
+    manufacturer: "Siemens Healthineers",
+    software: "VB30",
+    status: "Out of Service",
+    color: "red",
+  },
+];
