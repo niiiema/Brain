@@ -24,14 +24,25 @@ const components = [
   reconstruction,
 ];
 
-export function buildKnowledge(question: string): string {
+function arrayToText(value: unknown): string {
+  if (Array.isArray(value)) {
+    return value.join("\n");
+  }
 
+  return "";
+}
+
+export function buildKnowledge(question: string): string {
   const q = question.toLowerCase();
 
   let context = `
-Tu es BRAIN, un assistant biomédical.
+Tu es BRAIN.
 
-Réponds uniquement avec les informations fournies lorsque c'est possible.
+Tu es un ingénieur biomédical.
+
+Les informations ci-dessous proviennent de la base de connaissances de BRAIN.
+
+Utilise-les en priorité lorsque tu réponds.
 
 `;
 
@@ -39,33 +50,37 @@ Réponds uniquement avec les informations fournies lorsque c'est possible.
   // Scanner
   // ==============================
 
-  Object.values(equipment).forEach((scanner) => {
-
+  Object.values(equipment).forEach((scanner: any) => {
     if (
       q.includes(scanner.name.toLowerCase()) ||
       q.includes("scanner")
     ) {
-
       context += `
 
-===== SCANNER =====
+==============================
+SCANNER
+==============================
 
-Nom : ${scanner.name}
+Nom :
+${scanner.name}
 
-Fabricant : ${scanner.manufacturer}
+Fabricant :
+${scanner.manufacturer}
 
-Type : ${scanner.type}
+Type :
+${scanner.type}
 
-Nombre de coupes : ${scanner.slices}
+Nombre de coupes :
+${scanner.slices}
 
-Version : ${scanner.version}
+Version :
+${scanner.version}
 
-Installation : ${scanner.installation}
+Installation :
+${scanner.installation}
 
 `;
-
     }
-
   });
 
   // ==============================
@@ -73,122 +88,115 @@ Installation : ${scanner.installation}
   // ==============================
 
   components.forEach((component: any) => {
-
     if (
-      q.includes(component.name.toLowerCase())
+      q.includes(component.name.toLowerCase()) ||
+      q.includes(component.id?.toLowerCase?.() ?? "")
     ) {
-
       context += `
 
-===== COMPOSANT =====
+==============================
+COMPOSANT
+==============================
 
-Nom : ${component.name}
+Nom :
+${component.name ?? ""}
 
 Fonction :
-
-${component.function}
+${component.function ?? ""}
 
 Principe :
-
-${component.principle}
+${component.principle ?? ""}
 
 Composition :
-
-${component.composition.join("\n")}
+${arrayToText(component.composition)}
 
 Maintenance :
-
-${component.maintenance.join("\n")}
+${arrayToText(component.maintenance)}
 
 Pannes :
+${arrayToText(component.failures)}
 
-${component.failures.join("\n")}
+Caractéristiques :
+${
+  component.specifications
+    ? JSON.stringify(component.specifications, null, 2)
+    : ""
+}
 
 `;
-
     }
-
   });
 
   // ==============================
   // Codes d'erreur
   // ==============================
 
-  errorCodes.forEach((error) => {
-
+  errorCodes.forEach((error: any) => {
     if (
       q.includes(error.code) ||
       q.includes(error.component.toLowerCase())
     ) {
-
       context += `
 
-===== CODE D'ERREUR =====
+==============================
+CODE D'ERREUR
+==============================
 
-Code : ${error.code}
+Code :
+${error.code}
 
 Composant :
-
 ${error.component}
 
 Description :
-
 ${error.description}
 
 Causes :
-
-${error.causes.join("\n")}
+${arrayToText(error.causes)}
 
 Diagnostic :
-
-${error.diagnostics.join("\n")}
+${arrayToText(error.diagnostics)}
 
 Solution :
-
 ${error.solution}
 
 Documentation :
-
 ${error.manual}
 
 `;
-
     }
-
   });
 
   // ==============================
   // Documentation
   // ==============================
 
-  documents.forEach((doc) => {
-
+  documents.forEach((doc: any) => {
     if (
       q.includes(doc.title.toLowerCase()) ||
       q.includes("documentation") ||
       q.includes("manuel")
     ) {
-
       context += `
 
-===== DOCUMENT =====
+==============================
+DOCUMENTATION
+==============================
 
 Titre :
-
 ${doc.title}
 
 Description :
-
 ${doc.description}
 
 Type :
-
 ${doc.type}
 
+Fichier :
+${doc.file ?? ""}
+
 `;
-
     }
-
   });
 
   // ==============================
@@ -196,25 +204,21 @@ ${doc.type}
   // ==============================
 
   if (
-
     q.includes("maintenance") ||
-
     q.includes("calibration") ||
-
     q.includes("inspection")
-
   ) {
-
     context += `
 
-===== MAINTENANCE =====
+==============================
+MAINTENANCE
+==============================
 
 Checklist :
 
 ${maintenanceChecklist.join("\n")}
 
 `;
-
   }
 
   // ==============================
@@ -225,39 +229,31 @@ ${maintenanceChecklist.join("\n")}
     q.includes("historique") ||
     q.includes("intervention")
   ) {
-
-    history.forEach((item) => {
-
+    history.forEach((item: any) => {
       context += `
 
-===== HISTORIQUE =====
+==============================
+HISTORIQUE
+==============================
 
 Date :
-
 ${item.date}
 
 Type :
-
 ${item.type}
 
 Technicien :
-
 ${item.technician}
 
 Description :
-
 ${item.description}
 
 Statut :
-
 ${item.status}
 
 `;
-
     });
-
   }
 
   return context;
-
 }

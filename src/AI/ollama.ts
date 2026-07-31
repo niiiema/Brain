@@ -1,14 +1,19 @@
 const MODEL = "phi3:mini";
 
+const URL = "http://127.0.0.1:11434/api/generate";
+
+export interface OllamaRequest {
+  prompt: string;
+}
+
 export async function askOllama({
   prompt,
-}: {
-  prompt: string;
-}) {
+}: OllamaRequest): Promise<string> {
 
-  const response = await fetch(
-    "http://127.0.0.1:11434/api/generate",
-    {
+  try {
+
+    const response = await fetch(URL, {
+
       method: "POST",
 
       headers: {
@@ -16,17 +21,35 @@ export async function askOllama({
       },
 
       body: JSON.stringify({
+
         model: MODEL,
+
         prompt,
+
         stream: false,
+
       }),
+
+    });
+
+    if (!response.ok) {
+
+      throw new Error(
+        `Erreur ${response.status}`
+      );
+
     }
-  );
 
-  const text = await response.text();
+    const data = await response.json();
 
-  console.log(text);
+    return data.response;
 
-  return text;
+  } catch (error) {
+
+    console.error(error);
+
+    return "Impossible de contacter Phi-3.";
+
+  }
 
 }
